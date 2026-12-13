@@ -1,12 +1,11 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { BRAND_CONFIG } from "../data/brand";
+import { BRAND } from "../config/brand";
 
 /**
  * AboutView
  * -----------------------------------------------------------------------------
- * Minimal editorial brand story section matching The Hanger Clothing's
- * streetwear ethos and the studio palette.
+ * Minimal editorial brand story section reading all brand copy from `src/config/brand.js`.
  */
 export default function AboutView({ onExploreCollection }) {
   const pillars = [
@@ -17,13 +16,13 @@ export default function AboutView({ onExploreCollection }) {
     },
     {
       index: "02",
-      title: "Change Your Aesthetics",
-      copy: "Drop shoulders, bound necklines, and deep rib cuffs designed for everyday streetwear rotation—moving cleanly between studio hours and the street.",
+      title: "Quiet Utility",
+      copy: "Drop shoulders, bound necklines, and deep rib cuffs designed for long studio days—moving seamlessly between sketching, making, and off-duty hours.",
     },
     {
       index: "03",
-      title: "Weekly Drop · No Restock",
-      copy: "Instead of mass seasonal runs, The Hanger Clothing releases numbered small-batch capsules in muted mineral tones—once a drop sells out, it stays archived.",
+      title: "Small-Batch Capsules",
+      copy: "Rather than seasonal drops, we release numbered objects in muted mineral tones—black, warm ecru, dusty lavender, and enzyme-washed charcoal.",
     },
   ];
 
@@ -40,33 +39,29 @@ export default function AboutView({ onExploreCollection }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start pb-8 border-b border-[#E3E0D6]">
         <div className="lg:col-span-7">
           <p className="text-[9.5px] uppercase tracking-[0.2em] font-medium text-[#4A6CF7]">
-            ABOUT / {BRAND_CONFIG.fullName} ({BRAND_CONFIG.handle})
+            {BRAND.aboutLabel}
           </p>
           <h2 className="mt-3 text-3xl sm:text-[44px] font-bold tracking-[-0.03em] leading-[1.03] text-[#141414]">
-            Place where you change
+            {BRAND.aboutHeadlineLine1}
             <br />
-            your aesthetics<span className="text-[#4A6CF7]">.</span>
+            {BRAND.aboutHeadlineLine2}
+            <span className="text-[#4A6CF7]">.</span>
           </h2>
         </div>
 
         <div className="lg:col-span-5 space-y-4 lg:pt-6">
           <p className="text-[15px] leading-[1.6] text-[#2B2A27]">
-            <strong className="font-semibold">{BRAND_CONFIG.fullName}</strong> (
-            {BRAND_CONFIG.handle}) is an independent streetwear label built
-            around heavy fabric weights, clean silhouettes, and limited weekly
-            drops with zero restocks.
+            {BRAND.aboutLead}
           </p>
           <p className="text-[13px] leading-[1.65] text-[#6D6B65]">
-            Capsule 001 brings together six foundational studio pieces—tanks,
-            boxy tees, hoodies, and crewnecks—finished with tonal washes and
-            our signature hanger emblem.
+            {BRAND.aboutBody}
           </p>
           <button
             type="button"
             onClick={onExploreCollection}
             className="mt-2 inline-flex items-center px-5 py-2.5 rounded-[5px] bg-[#4A6CF7] hover:bg-[#3A5CE6] text-white text-[11.5px] font-medium transition-colors cursor-pointer"
           >
-            View Capsule 001
+            View {BRAND.capsuleLabel}
           </button>
         </div>
       </div>

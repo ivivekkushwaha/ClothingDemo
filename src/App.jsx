@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { AnimatePresence } from "framer-motion";
+import { BRAND } from "./config/brand";
 import { PRODUCTS } from "./data/products";
 import Header from "./components/Header";
 import ClothingRailHero from "./components/ClothingRailHero";
@@ -18,6 +19,11 @@ export default function App() {
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [isBagOpen, setIsBagOpen] = useState(false);
   const [bagItems, setBagItems] = useState([]);
+
+  // Keep browser document title synced with src/config/brand.js
+  useEffect(() => {
+    document.title = BRAND.pageTitle;
+  }, []);
 
   const bagCount = bagItems.reduce((total, item) => total + item.quantity, 0);
 
@@ -52,7 +58,6 @@ export default function App() {
 
   const handleOpenProductFromCollection = (product) => {
     setActiveView("home");
-    // Wait a tick so the home rail mounts cleanly before triggering detail layoutId
     requestAnimationFrame(() => {
       setSelectedProduct(product);
     });
@@ -61,7 +66,7 @@ export default function App() {
   return (
     <div className="min-h-screen w-full bg-[#DDE0E7] flex items-center justify-center p-3 sm:p-6 md:p-10">
       {/* Main Rounded Cream Editorial Card */}
-      <main className="relative w-full max-w-[1140px] min-h-[640px] sm:min-h-[690px] rounded-[22px] sm:rounded-[28px] bg-[#F4F2EA] shadow-[0_28px_70px_rgba(20,24,36,0.10)] border border-white/60 flex flex-col overflow-hidden">
+      <main className="relative w-full max-w-[1140px] min-h-[650px] sm:min-h-[700px] rounded-[22px] sm:rounded-[28px] bg-[#F4F2EA] shadow-[0_28px_70px_rgba(20,24,36,0.10)] border border-white/60 flex flex-col overflow-hidden">
         <Header
           activeView={activeView}
           onNavigate={(view) => setActiveView(view)}
@@ -99,6 +104,12 @@ export default function App() {
             />
           )}
         </AnimatePresence>
+
+        {/* Minimal Editorial Footer synced to brand config */}
+        <footer className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-2 px-5 sm:px-8 md:px-11 py-3.5 border-t border-[#E3E0D6] text-[8.5px] uppercase tracking-[0.18em] text-[#8E8B84]">
+          <span>{BRAND.footerLeft}</span>
+          <span>{BRAND.footerRight}</span>
+        </footer>
       </main>
 
       {/* Slide-in Bag Drawer */}

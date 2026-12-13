@@ -1,6 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { BRAND_CONFIG } from "../data/brand";
+import { BRAND } from "../config/brand";
+import GarmentImage from "./GarmentImage";
 
 /**
  * CollectionView
@@ -16,13 +17,13 @@ export default function CollectionView({ products, onOpenProduct }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="px-5 sm:px-8 md:px-11 py-7 sm:py-9 overflow-y-auto"
+      className="px-5 sm:px-8 md:px-11 py-7 sm:py-9 overflow-y-auto flex-1"
     >
       {/* Top Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-6 border-b border-[#E3E0D6]">
         <div>
           <p className="text-[9.5px] uppercase tracking-[0.2em] font-medium text-[#4A6CF7]">
-            {BRAND_CONFIG.capsuleLabel} / ARCHIVE INDEX
+            {BRAND.capsuleLabel} / {BRAND.uppercaseName}
           </p>
           <h2 className="mt-2 text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#141414]">
             All studio pieces<span className="text-[#4A6CF7]">.</span>
@@ -56,11 +57,13 @@ export default function CollectionView({ products, onOpenProduct }) {
               {/* Mini rail accent + Garment */}
               <div className="relative h-[220px] flex items-center justify-center">
                 <div className="absolute top-3 left-6 right-6 h-[2px] bg-[#D4D0C4] rounded-full" />
-                <img
+                <GarmentImage
                   src={defaultColor.images.front}
                   alt={product.name}
-                  className="relative z-10 h-full w-auto object-contain drop-shadow-[0_12px_18px_rgba(20,20,20,0.08)] transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:-rotate-1"
-                  style={{ transformOrigin: "50% 4%" }}
+                  side="front"
+                  chestLogo={product.chestLogo}
+                  chestLogoColor={defaultColor.chestLogoColor}
+                  className="relative z-10 h-full drop-shadow-[0_12px_18px_rgba(20,20,20,0.08)] transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:-rotate-1"
                 />
               </div>
 

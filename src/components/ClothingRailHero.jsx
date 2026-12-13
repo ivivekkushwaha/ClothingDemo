@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Check, ShoppingBag, X } from "lucide-react";
-import { BRAND_CONFIG } from "../data/brand";
+import { BRAND } from "../config/brand";
 import HangingTag from "./HangingTag";
+import GarmentImage from "./GarmentImage";
 
 /**
  * Shared spring curve (~550-650ms settle) for moving garments between
@@ -92,7 +93,7 @@ export default function ClothingRailHero({
 
   return (
     <LayoutGroup>
-      <div className="relative flex-1 flex flex-col justify-between px-5 sm:px-8 md:px-11 pt-6 sm:pt-9 pb-7 sm:pb-10 overflow-hidden min-h-[540px] sm:min-h-[600px]">
+      <div className="relative flex-1 flex flex-col justify-between px-5 sm:px-8 md:px-11 pt-6 sm:pt-9 pb-7 sm:pb-9 overflow-hidden min-h-[540px] sm:min-h-[590px]">
         {/* ================================================================
             1. TOP HERO COPY (fades out when a product is open)
         ================================================================ */}
@@ -108,9 +109,9 @@ export default function ClothingRailHero({
         >
           {/* Big Headline */}
           <h1 className="text-[40px] sm:text-[52px] md:text-[60px] font-bold tracking-[-0.035em] leading-[0.98] text-[#141414]">
-            <span className="block">{BRAND_CONFIG.heroHeadlineLine1}</span>
+            <span className="block">{BRAND.heroHeadlineLine1}</span>
             <span className="block">
-              {BRAND_CONFIG.heroHeadlineLine2}
+              {BRAND.heroHeadlineLine2}
               <span className="text-[#4A6CF7]">.</span>
             </span>
           </h1>
@@ -118,14 +119,14 @@ export default function ClothingRailHero({
           {/* Right Editorial Metadata */}
           <div className="md:w-[270px] lg:w-[295px] md:pt-1 space-y-2.5">
             <p className="text-[9.5px] uppercase tracking-[0.2em] font-medium text-[#4A6CF7]">
-              {BRAND_CONFIG.capsuleLabel} / {BRAND_CONFIG.uppercaseName}
+              {BRAND.capsuleLabel} / {BRAND.uppercaseName}
             </p>
             <p className="text-[15px] sm:text-[16.5px] leading-[1.34] text-[#1D1D1B] font-normal">
-              <span className="block">{BRAND_CONFIG.heroTaglineLine1}</span>
-              <span className="block">{BRAND_CONFIG.heroTaglineLine2}</span>
+              <span className="block">{BRAND.heroTaglineLine1}</span>
+              <span className="block">{BRAND.heroTaglineLine2}</span>
             </p>
             <p className="text-[8.5px] uppercase tracking-[0.18em] text-[#8E8B84] pt-0.5">
-              {BRAND_CONFIG.heroMetaLine}
+              {BRAND.heroMetaLine}
             </p>
           </div>
         </motion.div>
@@ -226,13 +227,15 @@ export default function ClothingRailHero({
                           }}
                           whileTap={{ scale: 0.98 }}
                           style={{ transformOrigin: "50% 4%" }}
-                          className="h-full w-full flex items-start justify-center cursor-pointer focus:outline-none"
+                          className="h-full flex items-start justify-center cursor-pointer focus:outline-none"
                         >
-                          <img
+                          <GarmentImage
                             src={defaultColor.images.front}
                             alt={`${product.name} in ${defaultColor.label}`}
-                            draggable={false}
-                            className="h-full w-auto max-w-full object-contain drop-shadow-[0_14px_18px_rgba(20,20,20,0.08)] transition-[filter] duration-300 group-hover:drop-shadow-[0_18px_24px_rgba(20,20,20,0.13)]"
+                            side="front"
+                            chestLogo={product.chestLogo}
+                            chestLogoColor={defaultColor.chestLogoColor}
+                            className="h-full drop-shadow-[0_14px_18px_rgba(20,20,20,0.08)] transition-[filter] duration-300 group-hover:drop-shadow-[0_18px_24px_rgba(20,20,20,0.13)]"
                           />
                         </motion.button>
                       ) : (
@@ -291,17 +294,23 @@ export default function ClothingRailHero({
                 >
                   {/* Crossfade between Front / Back and Colour variants */}
                   <AnimatePresence mode="wait">
-                    <motion.img
+                    <motion.div
                       key={`${activeColor.key}-${viewSide}`}
-                      src={activeColor.images[viewSide]}
-                      alt={`${selectedProduct.name} — ${activeColor.label} (${viewSide})`}
-                      draggable={false}
                       initial={{ opacity: 0, scale: 0.985 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.985 }}
                       transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                      className="h-full w-auto max-w-[260px] sm:max-w-[320px] object-contain drop-shadow-[0_24px_34px_rgba(20,20,20,0.14)]"
-                    />
+                      className="h-full flex items-center justify-center"
+                    >
+                      <GarmentImage
+                        src={activeColor.images[viewSide]}
+                        alt={`${selectedProduct.name} — ${activeColor.label} (${viewSide})`}
+                        side={viewSide}
+                        chestLogo={selectedProduct.chestLogo}
+                        chestLogoColor={activeColor.chestLogoColor}
+                        className="h-full drop-shadow-[0_24px_34px_rgba(20,20,20,0.14)]"
+                      />
+                    </motion.div>
                   </AnimatePresence>
                 </motion.div>
 
@@ -343,7 +352,7 @@ export default function ClothingRailHero({
                   transition={{ duration: 0.22 }}
                   className="mt-1 text-[9.5px] uppercase tracking-[0.2em] text-[#85827B]"
                 >
-                  {BRAND_CONFIG.uppercaseName} / {activeColor.label}
+                  {BRAND.uppercaseName} / {activeColor.label}
                 </motion.p>
 
                 {/* Front / Back Segmented Control */}
@@ -460,14 +469,14 @@ export default function ClothingRailHero({
                         {justAdded ? (
                           <>
                             <Check className="w-3.5 h-3.5" />
-                            <span>Added ({activeColor.label} / {selectedSize})</span>
+                            <span>
+                              Added ({activeColor.label} / {selectedSize})
+                            </span>
                           </>
                         ) : (
                           <>
                             <ShoppingBag className="w-3.5 h-3.5" />
-                            <span>
-                              Add to Bag — ${selectedProduct.price}
-                            </span>
+                            <span>Add to Bag — ${selectedProduct.price}</span>
                           </>
                         )}
                       </button>

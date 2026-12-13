@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import BrandMark from "./BrandMark";
+import { BrandLogoMark } from "../config/brand";
 
 /**
  * HangingTag
@@ -50,11 +50,10 @@ export default function HangingTag({ color, isSelected, onClick, index = 0 }) {
         {/* Eyelet punch hole */}
         <span className="w-[6px] h-[6px] rounded-full bg-[#F4F2EA] border border-black/15" />
 
-        {/* The Hanger emblem inside tag */}
-        <BrandMark
-          className="w-6 h-4"
-          strokeColor={color.tagLogoColor}
-          eyeFill={color.tagBg}
+        {/* Placeholder circle "d" mark inside tag */}
+        <BrandLogoMark
+          className="w-4 h-4 sm:w-[18px] sm:h-[18px]"
+          color={color.tagLogoColor}
         />
 
         <span className="h-[1px]" />

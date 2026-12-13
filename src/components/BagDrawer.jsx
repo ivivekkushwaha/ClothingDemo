@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Minus, Plus, Trash2, X } from "lucide-react";
-import { BRAND_CONFIG } from "../data/brand";
+import { BRAND } from "../config/brand";
+import GarmentImage from "./GarmentImage";
 
 /**
  * BagDrawer
@@ -62,7 +63,7 @@ export default function BagDrawer({
             <div className="flex items-center justify-between px-6 py-5 border-b border-[#E3E0D6]">
               <div>
                 <p className="text-[9px] uppercase tracking-[0.2em] text-[#4A6CF7] font-medium">
-                  {BRAND_CONFIG.uppercaseName} / BAG
+                  {BRAND.uppercaseName} / BAG
                 </p>
                 <h2 className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-[#141414]">
                   Studio Bag ({items.reduce((s, i) => s + i.quantity, 0)})
@@ -93,9 +94,8 @@ export default function BagDrawer({
                     Order Confirmed
                   </h3>
                   <p className="mt-1.5 text-xs text-[#6D6B65] max-w-[240px]">
-                    Thank you for supporting {BRAND_CONFIG.name}
-                    {BRAND_CONFIG.suffix}. Your capsule pieces are being
-                    prepared.
+                    Thank you for supporting {BRAND.wordmark}
+                    {BRAND.suffix}. Your capsule pieces are being prepared.
                   </p>
                 </motion.div>
               ) : items.length === 0 ? (
@@ -114,10 +114,13 @@ export default function BagDrawer({
                     className="flex items-center gap-4 p-3.5 rounded-xl bg-[#ECE9DF]/70 border border-[#E3E0D6]"
                   >
                     <div className="w-16 h-20 rounded-lg bg-[#F4F2EA] flex items-center justify-center shrink-0 p-1">
-                      <img
+                      <GarmentImage
                         src={item.color.images.front}
                         alt={item.product.name}
-                        className="h-full w-auto object-contain"
+                        side="front"
+                        chestLogo={item.product.chestLogo}
+                        chestLogoColor={item.color.chestLogoColor}
+                        className="h-full"
                       />
                     </div>
 

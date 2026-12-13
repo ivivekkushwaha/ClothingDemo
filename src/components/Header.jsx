@@ -1,16 +1,14 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { BRAND_CONFIG } from "../data/brand";
-import BrandMark from "./BrandMark";
+import { BRAND, BrandLogoMark } from "../config/brand";
 
 /**
  * Header
  * -----------------------------------------------------------------------------
  * Always-visible navigation bar inside the top of the cream studio card.
- * - Left: hanger-with-eyes mark + brand wordmark
- * - Center: subtle uppercase descriptor ("THE HANGER / STUDIO GOODS")
- * - Right: Collection, About, and either Bag (count) or "Close ×" when
- *   a product detail view is open.
+ * - Left: inline SVG circle "d" logo + wordmark (`demo.wear`)
+ * - Center: subtle uppercase descriptor (`DEMO / STUDIO GOODS`)
+ * - Right: Collection, About, and either Bag (count) or "Close ×"
  */
 export default function Header({
   activeView,
@@ -22,32 +20,31 @@ export default function Header({
 }) {
   return (
     <header className="relative z-30 flex items-center justify-between px-5 sm:px-8 md:px-11 py-4 sm:py-5 border-b border-[#E3E0D6]">
-      {/* Left: Brand Logo */}
+      {/* Left: Inline SVG Logo + Wordmark */}
       <button
         type="button"
         onClick={() => {
           if (isProductOpen) onCloseProduct();
           onNavigate("home");
         }}
-        className="flex items-center gap-2 text-left cursor-pointer focus:outline-none group"
-        aria-label={`${BRAND_CONFIG.fullName} home`}
+        className="flex items-center gap-2.5 text-left cursor-pointer focus:outline-none group"
+        aria-label={`${BRAND.wordmark}${BRAND.suffix} home`}
       >
-        <BrandMark
-          className="w-8 h-[22px] sm:w-9 sm:h-[24px] text-[#141414] transition-transform duration-300 group-hover:-rotate-3"
-          strokeColor="#141414"
-          eyeFill="#FFFFFF"
+        <BrandLogoMark
+          className="w-[22px] h-[22px] sm:w-[24px] sm:h-[24px] transition-transform duration-300 group-hover:scale-105"
+          color="#141414"
         />
-        <span className="text-lg sm:text-[20px] font-bold tracking-[-0.03em] leading-none">
+        <span className="text-lg sm:text-[21px] font-bold tracking-[-0.03em] leading-none">
           <span className="text-[#141414] transition-opacity group-hover:opacity-80">
-            {BRAND_CONFIG.name}
+            {BRAND.wordmark}
           </span>
-          <span className="text-[#4A6CF7]">{BRAND_CONFIG.suffix}</span>
+          <span className="text-[#4A6CF7]">{BRAND.suffix}</span>
         </span>
       </button>
 
       {/* Center: Studio Metadata */}
       <div className="hidden md:block text-[9.5px] uppercase tracking-[0.22em] text-[#85827B] font-medium select-none">
-        {BRAND_CONFIG.uppercaseName} / {BRAND_CONFIG.taglineLabel}
+        {BRAND.uppercaseName} / {BRAND.taglineLabel}
       </div>
 
       {/* Right: Navigation + Bag / Close × */}

@@ -3,7 +3,8 @@
  * -----------------------------------------------------------------------------
  * Add or edit garments here. Each product supports multiple colourways, each
  * with transparent PNG mockups for `front` and `back` views (placed in /public/garments/).
- * Swap any `front` / `back` image path for your own transparent PNG product photos.
+ * `chestLogo` positions the inline placeholder mark from `src/config/brand.js`
+ * (set `chestLogo: null` if you swap in photography that already has a chest print).
  */
 export const PRODUCTS = [
   {
@@ -17,6 +18,7 @@ export const PRODUCTS = [
     description:
       "Mid-weight organic cotton jersey tank with bound neckline and clean armhole drape. Built for layering or warm studio afternoons.",
     sizes: ["XS", "S", "M", "L", "XL"],
+    chestLogo: { x: 50, y: 44.2, size: 7.8 },
     defaultColorKey: "black",
     colors: [
       {
@@ -27,6 +29,7 @@ export const PRODUCTS = [
         tagBg: "#19191B",
         tagText: "#F4F2EA",
         tagLogoColor: "#F4F2EA",
+        chestLogoColor: "#F5F4F0",
         images: {
           front: "/garments/tank-black-front.png",
           back: "/garments/tank-black-back.png",
@@ -40,6 +43,7 @@ export const PRODUCTS = [
         tagBg: "#EFECE3",
         tagText: "#19191B",
         tagLogoColor: "#19191B",
+        chestLogoColor: "#141414",
         images: {
           front: "/garments/tank-ecru-front.png",
           back: "/garments/tank-ecru-back.png",
@@ -58,6 +62,7 @@ export const PRODUCTS = [
     description:
       "Heavyweight unbrushed loopback French terry hoodie with double-lined hood, clean tonal drawcords, and structured rib cuffs.",
     sizes: ["XS", "S", "M", "L", "XL"],
+    chestLogo: { x: 64.2, y: 39.8, size: 6.2 },
     defaultColorKey: "ecru",
     colors: [
       {
@@ -68,6 +73,7 @@ export const PRODUCTS = [
         tagBg: "#EFECE3",
         tagText: "#19191B",
         tagLogoColor: "#19191B",
+        chestLogoColor: "#141414",
         images: {
           front: "/garments/hoodie-ecru-front.png",
           back: "/garments/hoodie-ecru-back.png",
@@ -81,6 +87,7 @@ export const PRODUCTS = [
         tagBg: "#19191B",
         tagText: "#F4F2EA",
         tagLogoColor: "#F4F2EA",
+        chestLogoColor: "#F5F4F0",
         images: {
           front: "/garments/hoodie-black-front.png",
           back: "/garments/hoodie-black-back.png",
@@ -99,6 +106,7 @@ export const PRODUCTS = [
     description:
       "Garment-dyed dusty lavender tee cut with a slightly cropped torso, high-rib crew collar, and soft dry hand-feel.",
     sizes: ["XS", "S", "M", "L", "XL"],
+    chestLogo: { x: 62.7, y: 40.1, size: 6.2 },
     defaultColorKey: "lavender",
     colors: [
       {
@@ -109,6 +117,7 @@ export const PRODUCTS = [
         tagBg: "#A393B3",
         tagText: "#FFFFFF",
         tagLogoColor: "#FFFFFF",
+        chestLogoColor: "#F5F4F0",
         images: {
           front: "/garments/creative-tee-lavender-front.png",
           back: "/garments/creative-tee-lavender-back.png",
@@ -122,6 +131,7 @@ export const PRODUCTS = [
         tagBg: "#EFECE3",
         tagText: "#19191B",
         tagLogoColor: "#19191B",
+        chestLogoColor: "#141414",
         images: {
           front: "/garments/creative-tee-ecru-front.png",
           back: "/garments/creative-tee-ecru-back.png",
@@ -138,8 +148,9 @@ export const PRODUCTS = [
     weight: "310 GSM HEAVY JERSEY",
     fit: "Structured boxy fit",
     description:
-      "Enzyme-washed charcoal jersey engineered to hold its architectural drape all day. Minimal chest monogram, tonal back emblem.",
+      "Enzyme-washed charcoal jersey engineered to hold its architectural drape all day. Minimal chest mark, tonal back emblem.",
     sizes: ["XS", "S", "M", "L", "XL"],
+    chestLogo: { x: 63.4, y: 40.4, size: 5.8 },
     defaultColorKey: "charcoal",
     colors: [
       {
@@ -150,6 +161,7 @@ export const PRODUCTS = [
         tagBg: "#3F4043",
         tagText: "#F4F2EA",
         tagLogoColor: "#F4F2EA",
+        chestLogoColor: "#F5F4F0",
         images: {
           front: "/garments/heavyweight-tee-charcoal-front.png",
           back: "/garments/heavyweight-tee-charcoal-back.png",
@@ -163,6 +175,7 @@ export const PRODUCTS = [
         tagBg: "#EFECE3",
         tagText: "#19191B",
         tagLogoColor: "#19191B",
+        chestLogoColor: "#141414",
         images: {
           front: "/garments/heavyweight-tee-ecru-front.png",
           back: "/garments/heavyweight-tee-ecru-back.png",
@@ -179,8 +192,9 @@ export const PRODUCTS = [
     weight: "450 GSM LOOPBACK COTTON",
     fit: "Relaxed studio block",
     description:
-      "Pigment-washed sage crewneck sweatshirt with gusseted side panels, dense ribbed trim, and subtle chest insignia.",
+      "Pigment-washed sage crewneck sweatshirt with gusseted side panels, dense ribbed trim, and subtle chest mark.",
     sizes: ["XS", "S", "M", "L", "XL"],
+    chestLogo: { x: 63.5, y: 40.1, size: 6.2 },
     defaultColorKey: "sage",
     colors: [
       {
@@ -191,6 +205,7 @@ export const PRODUCTS = [
         tagBg: "#8A9A87",
         tagText: "#FFFFFF",
         tagLogoColor: "#FFFFFF",
+        chestLogoColor: "#F5F4F0",
         images: {
           front: "/garments/crewneck-sage-front.png",
           back: "/garments/crewneck-sage-back.png",
@@ -204,6 +219,7 @@ export const PRODUCTS = [
         tagBg: "#19191B",
         tagText: "#F4F2EA",
         tagLogoColor: "#F4F2EA",
+        chestLogoColor: "#F5F4F0",
         images: {
           front: "/garments/crewneck-black-front.png",
           back: "/garments/crewneck-black-back.png",
@@ -222,6 +238,7 @@ export const PRODUCTS = [
     description:
       "Long-sleeve studio jersey with snug ribbed wrists designed to push up cleanly while sketching, sculpting, or editing.",
     sizes: ["XS", "S", "M", "L", "XL"],
+    chestLogo: { x: 60.4, y: 31.8, size: 5.5 },
     defaultColorKey: "bone",
     colors: [
       {
@@ -232,6 +249,7 @@ export const PRODUCTS = [
         tagBg: "#EFECE3",
         tagText: "#19191B",
         tagLogoColor: "#19191B",
+        chestLogoColor: "#141414",
         images: {
           front: "/garments/longsleeve-bone-front.png",
           back: "/garments/longsleeve-bone-back.png",
@@ -245,6 +263,7 @@ export const PRODUCTS = [
         tagBg: "#19191B",
         tagText: "#F4F2EA",
         tagLogoColor: "#F4F2EA",
+        chestLogoColor: "#F5F4F0",
         images: {
           front: "/garments/longsleeve-black-front.png",
           back: "/garments/longsleeve-black-back.png",
