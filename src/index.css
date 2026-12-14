@@ -1,6 +1,12 @@
 @import "tailwindcss";
 
 @layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
   :root {
     --bg-backdrop: #DDE0E7;
     --bg-card: #F4F2EA;
@@ -19,6 +25,10 @@
     background-color: var(--bg-backdrop);
     color: var(--ink-primary);
     -webkit-font-smoothing: antialiased;
+  }
+
+  img {
+    max-width: 100%;
   }
 }
 

@@ -15,20 +15,31 @@ export default function GarmentImage({
   chestLogo,
   chestLogoColor = "#F5F4F0",
   className = "",
+  fitContainer = false,
 }) {
   const srcSet = src.endsWith("-800.webp")
     ? `${src.replace("-800.webp", "-400.webp")} 400w, ${src} 800w`
     : undefined;
 
   return (
-    <div className={`relative inline-flex items-center justify-center ${className}`}>
+    <div
+      style={
+        fitContainer
+          ? {
+              width: "min(100cqw, 80cqh)",
+              height: "min(100cqh, 125cqw)",
+            }
+          : undefined
+      }
+      className={`relative inline-flex items-start justify-center ${className}`}
+    >
       <img
         src={src}
         srcSet={srcSet}
         sizes="(max-width: 640px) 220px, 340px"
         alt={alt}
         draggable={false}
-        className="h-full w-auto max-w-full object-contain block select-none"
+        className="h-full w-auto max-w-full object-contain object-top block select-none"
       />
       {side === "front" && chestLogo && (
         <span

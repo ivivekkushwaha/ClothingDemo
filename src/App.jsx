@@ -64,9 +64,9 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#DDE0E7] flex items-center justify-center p-2 md:p-10">
+    <div className="min-h-[100dvh] w-full bg-[#DDE0E7] flex items-center justify-center p-[clamp(0.375rem,1.5vw,0.75rem)] md:p-10">
       {/* Main Rounded Cream Editorial Card */}
-      <main className="relative w-full max-w-[1140px] min-h-[calc(100dvh-16px)] md:min-h-[700px] rounded-[20px] md:rounded-[28px] bg-[#F4F2EA] shadow-[0_28px_70px_rgba(20,24,36,0.10)] border border-white/60 flex flex-col overflow-hidden">
+      <main className="relative w-full max-w-[1140px] min-h-[calc(100dvh-clamp(0.75rem,3vw,1.5rem))] md:min-h-[700px] rounded-[clamp(1.125rem,4vw,1.5rem)] md:rounded-[28px] bg-[#F4F2EA] shadow-[0_28px_70px_rgba(20,24,36,0.10)] border border-white/60 flex flex-col overflow-x-clip md:overflow-hidden">
         <Header
           activeView={activeView}
           onNavigate={(view) => setActiveView(view)}
@@ -106,7 +106,7 @@ export default function App() {
         </AnimatePresence>
 
         {/* Minimal Editorial Footer synced to brand config */}
-        <footer className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-0.5 md:gap-2 px-4 md:px-11 py-2 md:py-3.5 border-t border-[#E3E0D6] text-[8px] md:text-[8.5px] uppercase tracking-[0.18em] text-[#8E8B84]">
+        <footer className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-[0.15rem] md:gap-2 px-[clamp(0.875rem,4vw,1.5rem)] md:px-11 py-[clamp(0.4rem,1.1dvh,0.75rem)] md:py-3.5 border-t border-[#E3E0D6] text-[clamp(0.475rem,2vw,0.55rem)] md:text-[8.5px] uppercase tracking-[0.16em] md:tracking-[0.18em] text-[#8E8B84] text-center">
           <span>{BRAND.footerLeft}</span>
           <span>{BRAND.footerRight}</span>
         </footer>
