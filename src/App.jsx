@@ -13,6 +13,8 @@ import BagDrawer from "./components/BagDrawer";
  * -----------------------------------------------------------------------------
  * Single-page state-driven editorial clothing storefront inside a rounded
  * warm-cream card resting on a soft grey-lavender studio backdrop.
+ * Keeps Home Rail mounted in the background so opening/closing products or
+ * returning from Collection/About is instant with zero remount lag.
  */
 export default function App() {
   const [activeView, setActiveView] = useState("home"); // "home" | "collection" | "about"
@@ -58,9 +60,7 @@ export default function App() {
 
   const handleOpenProductFromCollection = (product) => {
     setActiveView("home");
-    requestAnimationFrame(() => {
-      setSelectedProduct(product);
-    });
+    setSelectedProduct(product);
   };
 
   return (
@@ -76,34 +76,42 @@ export default function App() {
           onOpenBag={() => setIsBagOpen(true)}
         />
 
-        {/* View Switcher (State-based, no routing) */}
-        <AnimatePresence mode="wait">
-          {activeView === "home" && (
+        {/* Stage area: Home view remains mounted for instant transitions */}
+        <div className="relative flex-1 min-h-0 flex flex-col">
+          <div
+            aria-hidden={activeView !== "home"}
+            className={
+              activeView === "home"
+                ? "flex-1 min-h-0 flex flex-col"
+                : "pointer-events-none opacity-0 absolute inset-0 -z-10 flex flex-col overflow-hidden"
+            }
+          >
             <ClothingRailHero
-              key="home-rail"
               products={PRODUCTS}
               selectedProduct={selectedProduct}
               onSelectProduct={(product) => setSelectedProduct(product)}
               onAddToBag={handleAddToBag}
               onOpenBag={() => setIsBagOpen(true)}
             />
-          )}
+          </div>
 
-          {activeView === "collection" && (
-            <CollectionView
-              key="collection"
-              products={PRODUCTS}
-              onOpenProduct={handleOpenProductFromCollection}
-            />
-          )}
+          <AnimatePresence>
+            {activeView === "collection" && (
+              <CollectionView
+                key="collection"
+                products={PRODUCTS}
+                onOpenProduct={handleOpenProductFromCollection}
+              />
+            )}
 
-          {activeView === "about" && (
-            <AboutView
-              key="about"
-              onExploreCollection={() => setActiveView("collection")}
-            />
-          )}
-        </AnimatePresence>
+            {activeView === "about" && (
+              <AboutView
+                key="about"
+                onExploreCollection={() => setActiveView("collection")}
+              />
+            )}
+          </AnimatePresence>
+        </div>
 
         {/* Minimal Editorial Footer synced to brand config */}
         <footer className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-[0.15rem] md:gap-2 px-[clamp(0.875rem,4vw,1.5rem)] md:px-11 py-[clamp(0.4rem,1.1dvh,0.75rem)] md:py-3.5 border-t border-[#E3E0D6] text-[clamp(0.475rem,2vw,0.55rem)] md:text-[8.5px] uppercase tracking-[0.16em] md:tracking-[0.18em] text-[#8E8B84] text-center">

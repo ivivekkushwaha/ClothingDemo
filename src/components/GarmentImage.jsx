@@ -1,25 +1,35 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { BrandLogoMark } from "../config/brand";
+import { markImageReady } from "../utils/imagePreload";
 
 /**
  * GarmentImage
  * -----------------------------------------------------------------------------
- * Renders a normalized transparent garment WebP (with responsive 400w/800w srcSet)
- * alongside its proportional chest logo print (`BrandLogoMark` from `src/config/brand.js`)
- * on front views. Dark colourways render the mark in white; light colourways render in near-black.
+ * Renders a normalized transparent garment WebP alongside its proportional
+ * chest logo print (`BrandLogoMark` from `src/config/brand.js`) on front views.
+ * Reserves the 4:5 aspect box so progressive 400w -> 800w upgrades never jump.
  */
 export default function GarmentImage({
   src,
+  originalSrc,
   alt,
   side = "front",
   chestLogo,
   chestLogoColor = "#F5F4F0",
   className = "",
   fitContainer = false,
+  decoding = "async",
 }) {
-  const srcSet = src.endsWith("-800.webp")
-    ? `${src.replace("-800.webp", "-400.webp")} 400w, ${src} 800w`
-    : undefined;
+  const imgRef = useRef(null);
+  const cacheKey = originalSrc || src;
+
+  // Catch images that completed before React attached onLoad
+  useEffect(() => {
+    const el = imgRef.current;
+    if (el && el.complete && el.naturalWidth > 0) {
+      markImageReady(cacheKey, el);
+    }
+  }, [cacheKey, src]);
 
   return (
     <div
@@ -31,15 +41,18 @@ export default function GarmentImage({
             }
           : undefined
       }
-      className={`relative inline-flex items-start justify-center ${className}`}
+      className={`relative inline-flex items-start justify-center aspect-[4/5] ${className}`}
     >
       <img
+        ref={imgRef}
         src={src}
-        srcSet={srcSet}
-        sizes="(max-width: 640px) 220px, 340px"
         alt={alt}
+        width={800}
+        height={1000}
+        decoding={decoding}
         draggable={false}
-        className="h-full w-auto max-w-full object-contain object-top block select-none"
+        onLoad={(e) => markImageReady(cacheKey, e.currentTarget)}
+        className="h-full w-full object-contain object-top block select-none"
       />
       {side === "front" && chestLogo && (
         <span
