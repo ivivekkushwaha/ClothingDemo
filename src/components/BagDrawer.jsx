@@ -73,7 +73,7 @@ export default function BagDrawer({
                 type="button"
                 onClick={onClose}
                 aria-label="Close bag"
-                className="p-1.5 rounded-full hover:bg-[#E7E4DA] text-[#141414] transition-colors cursor-pointer"
+                className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center p-1.5 rounded-full hover:bg-[#E7E4DA] text-[#141414] transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -133,7 +133,7 @@ export default function BagDrawer({
                           type="button"
                           onClick={() => onRemoveItem(item.key)}
                           aria-label={`Remove ${item.product.name}`}
-                          className="text-[#8E8B84] hover:text-[#141414] cursor-pointer"
+                          className="min-w-[44px] min-h-[44px] -my-2 -mr-2 md:min-w-0 md:min-h-0 md:my-0 md:mr-0 flex items-center justify-center text-[#8E8B84] hover:text-[#141414] cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -150,7 +150,7 @@ export default function BagDrawer({
                             type="button"
                             onClick={() => onUpdateQty(item.key, -1)}
                             aria-label="Decrease quantity"
-                            className="p-1.5 text-[#5C5A54] hover:text-[#141414] cursor-pointer"
+                            className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center p-1.5 text-[#5C5A54] hover:text-[#141414] cursor-pointer"
                           >
                             <Minus className="w-3 h-3" />
                           </button>
@@ -161,7 +161,7 @@ export default function BagDrawer({
                             type="button"
                             onClick={() => onUpdateQty(item.key, 1)}
                             aria-label="Increase quantity"
-                            className="p-1.5 text-[#5C5A54] hover:text-[#141414] cursor-pointer"
+                            className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center p-1.5 text-[#5C5A54] hover:text-[#141414] cursor-pointer"
                           >
                             <Plus className="w-3 h-3" />
                           </button>

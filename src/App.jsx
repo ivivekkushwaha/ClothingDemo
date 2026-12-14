@@ -64,9 +64,9 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#DDE0E7] flex items-center justify-center p-3 sm:p-6 md:p-10">
+    <div className="min-h-screen w-full bg-[#DDE0E7] flex items-center justify-center p-2 md:p-10">
       {/* Main Rounded Cream Editorial Card */}
-      <main className="relative w-full max-w-[1140px] min-h-[650px] sm:min-h-[700px] rounded-[22px] sm:rounded-[28px] bg-[#F4F2EA] shadow-[0_28px_70px_rgba(20,24,36,0.10)] border border-white/60 flex flex-col overflow-hidden">
+      <main className="relative w-full max-w-[1140px] min-h-[calc(100dvh-16px)] md:min-h-[700px] rounded-[20px] md:rounded-[28px] bg-[#F4F2EA] shadow-[0_28px_70px_rgba(20,24,36,0.10)] border border-white/60 flex flex-col overflow-hidden">
         <Header
           activeView={activeView}
           onNavigate={(view) => setActiveView(view)}
@@ -106,7 +106,7 @@ export default function App() {
         </AnimatePresence>
 
         {/* Minimal Editorial Footer synced to brand config */}
-        <footer className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-2 px-5 sm:px-8 md:px-11 py-3.5 border-t border-[#E3E0D6] text-[8.5px] uppercase tracking-[0.18em] text-[#8E8B84]">
+        <footer className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-0.5 md:gap-2 px-4 md:px-11 py-2 md:py-3.5 border-t border-[#E3E0D6] text-[8px] md:text-[8.5px] uppercase tracking-[0.18em] text-[#8E8B84]">
           <span>{BRAND.footerLeft}</span>
           <span>{BRAND.footerRight}</span>
         </footer>

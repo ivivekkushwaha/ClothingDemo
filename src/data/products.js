@@ -2,7 +2,7 @@
  * Product Catalog Data
  * -----------------------------------------------------------------------------
  * Add or edit garments here. Each product supports multiple colourways, each
- * with transparent PNG mockups for `front` and `back` views (placed in /public/garments/).
+ * with transparent WebP mockups for `front` and `back` views (placed in /public/garments/).
  * `chestLogo` positions the inline placeholder mark from `src/config/brand.js`
  * (set `chestLogo: null` if you swap in photography that already has a chest print).
  */
@@ -31,8 +31,8 @@ export const PRODUCTS = [
         tagLogoColor: "#F4F2EA",
         chestLogoColor: "#F5F4F0",
         images: {
-          front: "/garments/tank-black-front.png",
-          back: "/garments/tank-black-back.png",
+          front: "/garments/tank-black-front-800.webp",
+          back: "/garments/tank-black-back-800.webp",
         },
       },
       {
@@ -45,8 +45,8 @@ export const PRODUCTS = [
         tagLogoColor: "#19191B",
         chestLogoColor: "#141414",
         images: {
-          front: "/garments/tank-ecru-front.png",
-          back: "/garments/tank-ecru-back.png",
+          front: "/garments/tank-ecru-front-800.webp",
+          back: "/garments/tank-ecru-back-800.webp",
         },
       },
     ],
@@ -75,8 +75,8 @@ export const PRODUCTS = [
         tagLogoColor: "#19191B",
         chestLogoColor: "#141414",
         images: {
-          front: "/garments/hoodie-ecru-front.png",
-          back: "/garments/hoodie-ecru-back.png",
+          front: "/garments/hoodie-ecru-front-800.webp",
+          back: "/garments/hoodie-ecru-back-800.webp",
         },
       },
       {
@@ -89,8 +89,8 @@ export const PRODUCTS = [
         tagLogoColor: "#F4F2EA",
         chestLogoColor: "#F5F4F0",
         images: {
-          front: "/garments/hoodie-black-front.png",
-          back: "/garments/hoodie-black-back.png",
+          front: "/garments/hoodie-black-front-800.webp",
+          back: "/garments/hoodie-black-back-800.webp",
         },
       },
     ],
@@ -119,8 +119,8 @@ export const PRODUCTS = [
         tagLogoColor: "#FFFFFF",
         chestLogoColor: "#F5F4F0",
         images: {
-          front: "/garments/creative-tee-lavender-front.png",
-          back: "/garments/creative-tee-lavender-back.png",
+          front: "/garments/creative-tee-lavender-front-800.webp",
+          back: "/garments/creative-tee-lavender-back-800.webp",
         },
       },
       {
@@ -133,8 +133,8 @@ export const PRODUCTS = [
         tagLogoColor: "#19191B",
         chestLogoColor: "#141414",
         images: {
-          front: "/garments/creative-tee-ecru-front.png",
-          back: "/garments/creative-tee-ecru-back.png",
+          front: "/garments/creative-tee-ecru-front-800.webp",
+          back: "/garments/creative-tee-ecru-back-800.webp",
         },
       },
     ],
@@ -163,8 +163,8 @@ export const PRODUCTS = [
         tagLogoColor: "#F4F2EA",
         chestLogoColor: "#F5F4F0",
         images: {
-          front: "/garments/heavyweight-tee-charcoal-front.png",
-          back: "/garments/heavyweight-tee-charcoal-back.png",
+          front: "/garments/heavyweight-tee-charcoal-front-800.webp",
+          back: "/garments/heavyweight-tee-charcoal-back-800.webp",
         },
       },
       {
@@ -177,8 +177,8 @@ export const PRODUCTS = [
         tagLogoColor: "#19191B",
         chestLogoColor: "#141414",
         images: {
-          front: "/garments/heavyweight-tee-ecru-front.png",
-          back: "/garments/heavyweight-tee-ecru-back.png",
+          front: "/garments/heavyweight-tee-ecru-front-800.webp",
+          back: "/garments/heavyweight-tee-ecru-back-800.webp",
         },
       },
     ],
@@ -207,8 +207,8 @@ export const PRODUCTS = [
         tagLogoColor: "#FFFFFF",
         chestLogoColor: "#F5F4F0",
         images: {
-          front: "/garments/crewneck-sage-front.png",
-          back: "/garments/crewneck-sage-back.png",
+          front: "/garments/crewneck-sage-front-800.webp",
+          back: "/garments/crewneck-sage-back-800.webp",
         },
       },
       {
@@ -221,8 +221,8 @@ export const PRODUCTS = [
         tagLogoColor: "#F4F2EA",
         chestLogoColor: "#F5F4F0",
         images: {
-          front: "/garments/crewneck-black-front.png",
-          back: "/garments/crewneck-black-back.png",
+          front: "/garments/crewneck-black-front-800.webp",
+          back: "/garments/crewneck-black-back-800.webp",
         },
       },
     ],
@@ -251,8 +251,8 @@ export const PRODUCTS = [
         tagLogoColor: "#19191B",
         chestLogoColor: "#141414",
         images: {
-          front: "/garments/longsleeve-bone-front.png",
-          back: "/garments/longsleeve-bone-back.png",
+          front: "/garments/longsleeve-bone-front-800.webp",
+          back: "/garments/longsleeve-bone-back-800.webp",
         },
       },
       {
@@ -265,8 +265,8 @@ export const PRODUCTS = [
         tagLogoColor: "#F4F2EA",
         chestLogoColor: "#F5F4F0",
         images: {
-          front: "/garments/longsleeve-black-front.png",
-          back: "/garments/longsleeve-black-back.png",
+          front: "/garments/longsleeve-black-front-800.webp",
+          back: "/garments/longsleeve-black-back-800.webp",
         },
       },
     ],

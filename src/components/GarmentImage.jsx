@@ -4,9 +4,9 @@ import { BrandLogoMark } from "../config/brand";
 /**
  * GarmentImage
  * -----------------------------------------------------------------------------
- * Renders a normalized transparent garment PNG alongside its proportional
- * chest logo print (`BrandLogoMark` from `src/config/brand.js`) on front views.
- * Dark colourways render the mark in white; light colourways render in near-black.
+ * Renders a normalized transparent garment WebP (with responsive 400w/800w srcSet)
+ * alongside its proportional chest logo print (`BrandLogoMark` from `src/config/brand.js`)
+ * on front views. Dark colourways render the mark in white; light colourways render in near-black.
  */
 export default function GarmentImage({
   src,
@@ -16,10 +16,16 @@ export default function GarmentImage({
   chestLogoColor = "#F5F4F0",
   className = "",
 }) {
+  const srcSet = src.endsWith("-800.webp")
+    ? `${src.replace("-800.webp", "-400.webp")} 400w, ${src} 800w`
+    : undefined;
+
   return (
     <div className={`relative inline-flex items-center justify-center ${className}`}>
       <img
         src={src}
+        srcSet={srcSet}
+        sizes="(max-width: 640px) 220px, 340px"
         alt={alt}
         draggable={false}
         className="h-full w-auto max-w-full object-contain block select-none"

@@ -59,7 +59,7 @@ export default function AboutView({ onExploreCollection }) {
           <button
             type="button"
             onClick={onExploreCollection}
-            className="mt-2 inline-flex items-center px-5 py-2.5 rounded-[5px] bg-[#4A6CF7] hover:bg-[#3A5CE6] text-white text-[11.5px] font-medium transition-colors cursor-pointer"
+            className="mt-2 inline-flex items-center min-h-[44px] md:min-h-0 px-5 py-2.5 rounded-[5px] bg-[#4A6CF7] hover:bg-[#3A5CE6] text-white text-[11.5px] font-medium transition-colors cursor-pointer"
           >
             View {BRAND.capsuleLabel}
           </button>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Check, ShoppingBag, X } from "lucide-react";
 import { BRAND } from "../config/brand";
@@ -22,6 +22,11 @@ const GARMENT_SPRING = {
  * Houses both the Home Rail view and the Product Detail view inside one
  * continuous stage so Framer Motion `layoutId` animates the garment cleanly
  * between its hanger slot and center focus while the rest of the rail blurs.
+ *
+ * - Mobile (< 768px): Horizontal scroll-snap carousel showing 1 garment + ~15%
+ *   peek of the next, centered arrows + dots below the rail, and a stacked
+ *   one-screen Product Detail layout using dvh/clamp() with >= 44px tap targets.
+ * - Desktop (>= 768px): Exact approved 4-column rail and side-tag detail layout.
  */
 export default function ClothingRailHero({
   products,
@@ -30,27 +35,27 @@ export default function ClothingRailHero({
   onAddToBag,
   onOpenBag,
 }) {
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth < 768 : false
+  );
   const [railStart, setRailStart] = useState(0);
-  const [visibleCount, setVisibleCount] = useState(4);
+  const [mobileActiveIndex, setMobileActiveIndex] = useState(0);
   const [selectedColorKey, setSelectedColorKey] = useState(null);
   const [viewSide, setViewSide] = useState("front"); // "front" | "back"
   const [showExploreSheet, setShowExploreSheet] = useState(false);
   const [selectedSize, setSelectedSize] = useState("M");
   const [justAdded, setJustAdded] = useState(false);
 
-  // Responsive slot count: 2 on mobile, 4 on sm+
+  const mobileCarouselRef = useRef(null);
+
+  // Sync mobile (< 768px) vs desktop (>= 768px) layout mode
   useEffect(() => {
-    const updateCount = () => {
-      const nextCount = window.innerWidth < 640 ? 2 : 4;
-      setVisibleCount(nextCount);
-      setRailStart((prev) =>
-        Math.min(prev, Math.max(0, products.length - nextCount))
-      );
-    };
-    updateCount();
-    window.addEventListener("resize", updateCount);
-    return () => window.removeEventListener("resize", updateCount);
-  }, [products.length]);
+    const mq = window.matchMedia("(max-width: 767px)");
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   // Reset detail controls whenever a different product opens
   useEffect(() => {
@@ -64,6 +69,7 @@ export default function ClothingRailHero({
   }, [selectedProduct]);
 
   const isDetailOpen = Boolean(selectedProduct);
+  const visibleCount = 4; // Desktop always shows 4 garments
   const maxStart = Math.max(0, products.length - visibleCount);
   const visibleProducts = products.slice(railStart, railStart + visibleCount);
 
@@ -72,12 +78,30 @@ export default function ClothingRailHero({
       selectedProduct.colors[0]
     : null;
 
+  // Desktop rail step handlers
   const handleSlideLeft = () => {
     setRailStart((prev) => Math.max(0, prev - 1));
   };
 
   const handleSlideRight = () => {
     setRailStart((prev) => Math.min(maxStart, prev + 1));
+  };
+
+  // Mobile scroll-snap carousel handlers
+  const scrollMobileTo = (index) => {
+    const el = mobileCarouselRef.current;
+    if (!el) return;
+    const clamped = Math.max(0, Math.min(products.length - 1, index));
+    const width = el.clientWidth;
+    el.scrollTo({ left: clamped * width, behavior: "smooth" });
+    setMobileActiveIndex(clamped);
+  };
+
+  const handleMobileScroll = () => {
+    const el = mobileCarouselRef.current;
+    if (!el || el.clientWidth === 0) return;
+    const idx = Math.round(el.scrollLeft / el.clientWidth);
+    setMobileActiveIndex(Math.max(0, Math.min(products.length - 1, idx)));
   };
 
   const handleAddClick = () => {
@@ -93,7 +117,7 @@ export default function ClothingRailHero({
 
   return (
     <LayoutGroup>
-      <div className="relative flex-1 flex flex-col justify-between px-5 sm:px-8 md:px-11 pt-6 sm:pt-9 pb-7 sm:pb-9 overflow-hidden min-h-[540px] sm:min-h-[590px]">
+      <div className="relative flex-1 flex flex-col justify-between px-4 md:px-11 pt-3 md:pt-9 pb-2 md:pb-9 overflow-hidden md:min-h-[590px]">
         {/* ================================================================
             1. TOP HERO COPY (fades out when a product is open)
         ================================================================ */}
@@ -103,12 +127,12 @@ export default function ClothingRailHero({
             y: isDetailOpen ? -14 : 0,
           }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-          className={`relative z-10 flex flex-col md:flex-row md:items-start md:justify-between gap-6 ${
+          className={`relative z-10 flex flex-col md:flex-row md:items-start md:justify-between gap-3 md:gap-6 ${
             isDetailOpen ? "pointer-events-none select-none" : ""
           }`}
         >
           {/* Big Headline */}
-          <h1 className="text-[40px] sm:text-[52px] md:text-[60px] font-bold tracking-[-0.035em] leading-[0.98] text-[#141414]">
+          <h1 className="text-[36px] md:text-[60px] font-bold tracking-[-0.035em] leading-[0.98] text-[#141414]">
             <span className="block">{BRAND.heroHeadlineLine1}</span>
             <span className="block">
               {BRAND.heroHeadlineLine2}
@@ -117,11 +141,11 @@ export default function ClothingRailHero({
           </h1>
 
           {/* Right Editorial Metadata */}
-          <div className="md:w-[270px] lg:w-[295px] md:pt-1 space-y-2.5">
+          <div className="md:w-[270px] lg:w-[295px] md:pt-1 space-y-1.5 md:space-y-2.5">
             <p className="text-[9.5px] uppercase tracking-[0.2em] font-medium text-[#4A6CF7]">
               {BRAND.capsuleLabel} / {BRAND.uppercaseName}
             </p>
-            <p className="text-[15px] sm:text-[16.5px] leading-[1.34] text-[#1D1D1B] font-normal">
+            <p className="text-[14.5px] md:text-[16.5px] leading-[1.32] md:leading-[1.34] text-[#1D1D1B] font-normal">
               <span className="block">{BRAND.heroTaglineLine1}</span>
               <span className="block">{BRAND.heroTaglineLine2}</span>
             </p>
@@ -141,134 +165,277 @@ export default function ClothingRailHero({
             scale: isDetailOpen ? 0.985 : 1,
           }}
           transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-          className={`relative z-10 mt-6 sm:mt-8 flex-1 flex flex-col justify-center ${
+          className={`relative z-10 mt-3 md:mt-8 flex-1 flex flex-col justify-center ${
             isDetailOpen ? "pointer-events-none" : ""
           }`}
         >
-          <div className="relative">
-            {/* Horizontal Metal Clothing Rail Bar — aligned to hanger hook curve */}
-            <div
-              className="pointer-events-none absolute left-2 right-2 top-[13px] sm:top-[16px] z-0 flex items-center"
-              aria-hidden="true"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#9D9B94] shrink-0" />
-              <div className="h-[3px] flex-1 clothing-rail-bar rounded-full" />
-              <span className="w-1.5 h-1.5 rounded-full bg-[#9D9B94] shrink-0" />
-            </div>
+          {isMobile ? (
+            /* ------------------------------------------------------------
+               MOBILE RAIL (< 768px): One full garment centered at a time,
+               horizontal scroll-snap (snap-center) with zero peek, centered
+               labels under garment, and arrows + dots cleanly below.
+            ------------------------------------------------------------ */
+            <div className="relative">
+              {/* Continuous Metal Clothing Rail Bar behind hanger hooks */}
+              <div
+                className="pointer-events-none absolute left-0 right-0 top-[11px] z-0 flex items-center"
+                aria-hidden="true"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#9D9B94] shrink-0" />
+                <div className="h-[3px] flex-1 clothing-rail-bar rounded-full" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#9D9B94] shrink-0" />
+              </div>
 
-            {/* Left Rail Arrow */}
-            <motion.button
-              type="button"
-              onClick={handleSlideLeft}
-              disabled={railStart === 0}
-              aria-label="Previous garments"
-              animate={{ opacity: isDetailOpen ? 0 : railStart === 0 ? 0.42 : 1 }}
-              transition={{ duration: 0.25 }}
-              className={`absolute -left-2 sm:-left-4 top-[135px] sm:top-[155px] z-20 w-8 h-8 rounded-full bg-[#FAF8F3] border border-[#DFDCD2] shadow-sm flex items-center justify-center text-[#141414] transition-transform ${
-                railStart === 0
-                  ? "cursor-default"
-                  : "cursor-pointer hover:scale-105 hover:border-[#4A6CF7]"
-              }`}
-            >
-              <ChevronLeft className="w-4 h-4 stroke-[1.75]" />
-            </motion.button>
+              {/* Scroll-snap horizontal track — 1 full garment per slide, centered */}
+              <div
+                ref={mobileCarouselRef}
+                onScroll={handleMobileScroll}
+                className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar"
+              >
+                {products.map((product) => {
+                  const defaultColor =
+                    product.colors.find(
+                      (c) => c.key === product.defaultColorKey
+                    ) || product.colors[0];
+                  const isThisSelected = selectedProduct?.id === product.id;
 
-            {/* Right Rail Arrow */}
-            <motion.button
-              type="button"
-              onClick={handleSlideRight}
-              disabled={railStart >= maxStart}
-              aria-label="Next garments"
-              animate={{
-                opacity: isDetailOpen ? 0 : railStart >= maxStart ? 0.42 : 1,
-              }}
-              transition={{ duration: 0.25 }}
-              className={`absolute -right-2 sm:-right-4 top-[135px] sm:top-[155px] z-20 w-8 h-8 rounded-full bg-[#FAF8F3] border border-[#DFDCD2] shadow-sm flex items-center justify-center text-[#141414] transition-transform ${
-                railStart >= maxStart
-                  ? "cursor-default"
-                  : "cursor-pointer hover:scale-105 hover:border-[#4A6CF7]"
-              }`}
-            >
-              <ChevronRight className="w-4 h-4 stroke-[1.75]" />
-            </motion.button>
-
-            {/* 4-column (or 2-column mobile) Garment Slots */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 px-4 sm:px-7">
-              {visibleProducts.map((product) => {
-                const defaultColor =
-                  product.colors.find(
-                    (c) => c.key === product.defaultColorKey
-                  ) || product.colors[0];
-                const isThisSelected = selectedProduct?.id === product.id;
-
-                return (
-                  <div
-                    key={product.id}
-                    className="flex flex-col items-center group"
-                  >
-                    {/* Garment Hook + Image Container */}
-                    <div className="relative z-10 h-[215px] sm:h-[250px] md:h-[275px] w-full flex items-start justify-center">
-                      {!isThisSelected ? (
-                        /* Shared-layout element: moves smoothly to center on click */
-                        <motion.button
-                          type="button"
-                          layoutId={`garment-image-${product.id}`}
-                          onClick={() => onSelectProduct(product)}
-                          aria-label={`Inspect ${product.name}`}
-                          transition={GARMENT_SPRING}
-                          whileHover={{
-                            y: -5,
-                            rotate: -1.6,
-                            transition: {
-                              type: "spring",
-                              stiffness: 260,
-                              damping: 15,
-                            },
-                          }}
-                          whileTap={{ scale: 0.98 }}
-                          style={{ transformOrigin: "50% 4%" }}
-                          className="h-full flex items-start justify-center cursor-pointer focus:outline-none"
-                        >
-                          <GarmentImage
-                            src={defaultColor.images.front}
-                            alt={`${product.name} in ${defaultColor.label}`}
-                            side="front"
-                            chestLogo={product.chestLogo}
-                            chestLogoColor={defaultColor.chestLogoColor}
-                            className="h-full drop-shadow-[0_14px_18px_rgba(20,20,20,0.08)] transition-[filter] duration-300 group-hover:drop-shadow-[0_18px_24px_rgba(20,20,20,0.13)]"
-                          />
-                        </motion.button>
-                      ) : (
-                        /* Placeholder keeps adjacent blurred garments stationary */
-                        <div className="h-full w-full" aria-hidden="true" />
-                      )}
-                    </div>
-
-                    {/* Garment Metadata Label (fades out when detail view opens) */}
-                    <motion.div
-                      animate={{ opacity: isDetailOpen ? 0 : 1 }}
-                      transition={{ duration: 0.25 }}
-                      className="mt-3 sm:mt-4 w-full max-w-[168px] text-left"
+                  return (
+                    <div
+                      key={product.id}
+                      className="w-full shrink-0 snap-center snap-always flex flex-col items-center group"
                     >
-                      <div className="text-[10px] font-medium text-[#4A6CF7] tracking-[0.06em]">
-                        {product.index}
+                      {/* Garment Hook + Image Container */}
+                      <div className="relative z-10 h-[clamp(168px,30dvh,250px)] w-full flex items-start justify-center">
+                        {!isThisSelected ? (
+                          <motion.button
+                            type="button"
+                            layoutId={`garment-image-${product.id}`}
+                            onClick={() => onSelectProduct(product)}
+                            aria-label={`Inspect ${product.name}`}
+                            transition={GARMENT_SPRING}
+                            whileTap={{ scale: 0.98 }}
+                            className="h-full min-w-[44px] flex items-start justify-center cursor-pointer focus:outline-none"
+                          >
+                            <GarmentImage
+                              src={defaultColor.images.front}
+                              alt={`${product.name} in ${defaultColor.label}`}
+                              side="front"
+                              chestLogo={product.chestLogo}
+                              chestLogoColor={defaultColor.chestLogoColor}
+                              className="h-full drop-shadow-[0_14px_18px_rgba(20,20,20,0.08)]"
+                            />
+                          </motion.button>
+                        ) : (
+                          <div className="h-full w-full" aria-hidden="true" />
+                        )}
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => onSelectProduct(product)}
-                        className="mt-0.5 block text-left text-[13.5px] sm:text-[14.5px] font-semibold tracking-[-0.01em] text-[#141414] group-hover:text-[#4A6CF7] transition-colors cursor-pointer"
+
+                      {/* Centered Garment Metadata Label (12-16px gap below image) */}
+                      <motion.div
+                        animate={{ opacity: isDetailOpen ? 0 : 1 }}
+                        transition={{ duration: 0.25 }}
+                        className="mt-3 w-full flex flex-col items-center text-center"
                       >
-                        {product.name}
-                      </button>
-                      <div className="mt-0.5 text-[8px] sm:text-[8.5px] uppercase tracking-[0.14em] text-[#8E8B84]">
-                        {product.subtitle}
-                      </div>
-                    </motion.div>
-                  </div>
-                );
-              })}
+                        <div className="text-[10px] font-medium text-[#4A6CF7] tracking-[0.06em]">
+                          {product.index}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => onSelectProduct(product)}
+                          className="min-h-[44px] -my-2 py-2 px-4 block text-center text-[15px] font-semibold tracking-[-0.01em] text-[#141414] cursor-pointer"
+                        >
+                          {product.name}
+                        </button>
+                        <div className="text-[8.5px] uppercase tracking-[0.14em] text-[#8E8B84]">
+                          {product.subtitle}
+                        </div>
+                      </motion.div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Mobile Navigation Controls Below Rail (Centered, non-overlapping) */}
+              <motion.div
+                animate={{ opacity: isDetailOpen ? 0 : 1 }}
+                transition={{ duration: 0.25 }}
+                className="mt-2 flex items-center justify-center gap-3"
+              >
+                <button
+                  type="button"
+                  onClick={() => scrollMobileTo(mobileActiveIndex - 1)}
+                  disabled={mobileActiveIndex === 0}
+                  aria-label="Previous garment"
+                  className={`w-11 h-11 rounded-full bg-[#FAF8F3] border border-[#DFDCD2] shadow-sm flex items-center justify-center text-[#141414] transition-opacity ${
+                    mobileActiveIndex === 0
+                      ? "opacity-40 cursor-default"
+                      : "cursor-pointer active:scale-95"
+                  }`}
+                >
+                  <ChevronLeft className="w-4 h-4 stroke-[1.75]" />
+                </button>
+
+                {/* Pagination Dots */}
+                <div
+                  className="flex items-center gap-1.5 px-1"
+                  aria-hidden="true"
+                >
+                  {products.map((p, idx) => (
+                    <span
+                      key={p.id}
+                      className={`h-1.5 rounded-full transition-all duration-300 ${
+                        idx === mobileActiveIndex
+                          ? "w-4 bg-[#4A6CF7]"
+                          : "w-1.5 bg-[#C8C4B9]"
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => scrollMobileTo(mobileActiveIndex + 1)}
+                  disabled={mobileActiveIndex >= products.length - 1}
+                  aria-label="Next garment"
+                  className={`w-11 h-11 rounded-full bg-[#FAF8F3] border border-[#DFDCD2] shadow-sm flex items-center justify-center text-[#141414] transition-opacity ${
+                    mobileActiveIndex >= products.length - 1
+                      ? "opacity-40 cursor-default"
+                      : "cursor-pointer active:scale-95"
+                  }`}
+                >
+                  <ChevronRight className="w-4 h-4 stroke-[1.75]" />
+                </button>
+              </motion.div>
             </div>
-          </div>
+          ) : (
+            /* ------------------------------------------------------------
+               DESKTOP RAIL (>= 768px): Exact approved 4-column rail
+            ------------------------------------------------------------ */
+            <div className="relative">
+              {/* Horizontal Metal Clothing Rail Bar — aligned to hanger hook curve */}
+              <div
+                className="pointer-events-none absolute left-2 right-2 top-[16px] z-0 flex items-center"
+                aria-hidden="true"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#9D9B94] shrink-0" />
+                <div className="h-[3px] flex-1 clothing-rail-bar rounded-full" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#9D9B94] shrink-0" />
+              </div>
+
+              {/* Left Rail Arrow */}
+              <motion.button
+                type="button"
+                onClick={handleSlideLeft}
+                disabled={railStart === 0}
+                aria-label="Previous garments"
+                animate={{
+                  opacity: isDetailOpen ? 0 : railStart === 0 ? 0.42 : 1,
+                }}
+                transition={{ duration: 0.25 }}
+                className={`absolute -left-4 top-[155px] z-20 w-8 h-8 rounded-full bg-[#FAF8F3] border border-[#DFDCD2] shadow-sm flex items-center justify-center text-[#141414] transition-transform ${
+                  railStart === 0
+                    ? "cursor-default"
+                    : "cursor-pointer hover:scale-105 hover:border-[#4A6CF7]"
+                }`}
+              >
+                <ChevronLeft className="w-4 h-4 stroke-[1.75]" />
+              </motion.button>
+
+              {/* Right Rail Arrow */}
+              <motion.button
+                type="button"
+                onClick={handleSlideRight}
+                disabled={railStart >= maxStart}
+                aria-label="Next garments"
+                animate={{
+                  opacity: isDetailOpen ? 0 : railStart >= maxStart ? 0.42 : 1,
+                }}
+                transition={{ duration: 0.25 }}
+                className={`absolute -right-4 top-[155px] z-20 w-8 h-8 rounded-full bg-[#FAF8F3] border border-[#DFDCD2] shadow-sm flex items-center justify-center text-[#141414] transition-transform ${
+                  railStart >= maxStart
+                    ? "cursor-default"
+                    : "cursor-pointer hover:scale-105 hover:border-[#4A6CF7]"
+                }`}
+              >
+                <ChevronRight className="w-4 h-4 stroke-[1.75]" />
+              </motion.button>
+
+              {/* 4-column Garment Slots */}
+              <div className="grid grid-cols-4 gap-5 px-7">
+                {visibleProducts.map((product) => {
+                  const defaultColor =
+                    product.colors.find(
+                      (c) => c.key === product.defaultColorKey
+                    ) || product.colors[0];
+                  const isThisSelected = selectedProduct?.id === product.id;
+
+                  return (
+                    <div
+                      key={product.id}
+                      className="flex flex-col items-center group"
+                    >
+                      {/* Garment Hook + Image Container */}
+                      <div className="relative z-10 h-[275px] w-full flex items-start justify-center">
+                        {!isThisSelected ? (
+                          <motion.button
+                            type="button"
+                            layoutId={`garment-image-${product.id}`}
+                            onClick={() => onSelectProduct(product)}
+                            aria-label={`Inspect ${product.name}`}
+                            transition={GARMENT_SPRING}
+                            whileHover={{
+                              y: -5,
+                              rotate: -1.6,
+                              transition: {
+                                type: "spring",
+                                stiffness: 260,
+                                damping: 15,
+                              },
+                            }}
+                            whileTap={{ scale: 0.98 }}
+                            style={{ transformOrigin: "50% 4%" }}
+                            className="h-full flex items-start justify-center cursor-pointer focus:outline-none"
+                          >
+                            <GarmentImage
+                              src={defaultColor.images.front}
+                              alt={`${product.name} in ${defaultColor.label}`}
+                              side="front"
+                              chestLogo={product.chestLogo}
+                              chestLogoColor={defaultColor.chestLogoColor}
+                              className="h-full drop-shadow-[0_14px_18px_rgba(20,20,20,0.08)] transition-[filter] duration-300 group-hover:drop-shadow-[0_18px_24px_rgba(20,20,20,0.13)]"
+                            />
+                          </motion.button>
+                        ) : (
+                          <div className="h-full w-full" aria-hidden="true" />
+                        )}
+                      </div>
+
+                      {/* Garment Metadata Label */}
+                      <motion.div
+                        animate={{ opacity: isDetailOpen ? 0 : 1 }}
+                        transition={{ duration: 0.25 }}
+                        className="mt-4 w-full max-w-[168px] text-left"
+                      >
+                        <div className="text-[10px] font-medium text-[#4A6CF7] tracking-[0.06em]">
+                          {product.index}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => onSelectProduct(product)}
+                          className="mt-0.5 block text-left text-[14.5px] font-semibold tracking-[-0.01em] text-[#141414] group-hover:text-[#4A6CF7] transition-colors cursor-pointer"
+                        >
+                          {product.name}
+                        </button>
+                        <div className="mt-0.5 text-[8.5px] uppercase tracking-[0.14em] text-[#8E8B84]">
+                          {product.subtitle}
+                        </div>
+                      </motion.div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </motion.div>
 
         {/* ================================================================
@@ -282,15 +449,15 @@ export default function ClothingRailHero({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.35 }}
-              className="absolute inset-0 z-20 flex flex-col items-center justify-center px-5 sm:px-8 pt-4 pb-6 pointer-events-none"
+              className="absolute inset-0 z-20 flex flex-col items-center justify-center px-4 md:px-8 py-[clamp(6px,1.5dvh,16px)] md:pt-4 md:pb-6 pointer-events-none"
             >
-              {/* Center Garment + Hanging Price Tags Row */}
-              <div className="relative flex items-start justify-center w-full max-w-[640px]">
+              {/* Center Garment + Desktop Right-side Tags Row */}
+              <div className="relative flex flex-col md:flex-row items-center md:items-start justify-center w-full max-w-[640px]">
                 {/* Shared-layout scaled garment: springs cleanly from rail slot */}
                 <motion.div
                   layoutId={`garment-image-${selectedProduct.id}`}
                   transition={GARMENT_SPRING}
-                  className="pointer-events-auto relative h-[255px] sm:h-[310px] md:h-[345px] flex items-center justify-center"
+                  className="pointer-events-auto relative h-[clamp(168px,32dvh,360px)] max-h-[42dvh] md:max-h-none md:h-[345px] flex items-center justify-center"
                 >
                   {/* Crossfade between Front / Back and Colour variants */}
                   <AnimatePresence mode="wait">
@@ -314,8 +481,10 @@ export default function ClothingRailHero({
                   </AnimatePresence>
                 </motion.div>
 
-                {/* Hanging Colour Tags on the right of the garment */}
-                <div className="pointer-events-auto absolute right-1 sm:right-6 md:right-12 top-1 sm:top-2 flex items-start gap-3 sm:gap-4">
+                {/* Hanging Colour Tags:
+                    - Mobile (< 768px): Horizontal centered row directly under garment (12px gap)
+                    - Desktop (>= 768px): Hanging cleanly to the right of the garment */}
+                <div className="pointer-events-auto mt-[clamp(4px,1dvh,10px)] md:mt-0 md:absolute md:right-12 md:top-2 flex items-start justify-center gap-3 md:gap-4">
                   {selectedProduct.colors.map((color, idx) => (
                     <HangingTag
                       key={color.key}
@@ -338,9 +507,9 @@ export default function ClothingRailHero({
                   delay: 0.12,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="pointer-events-auto mt-3 sm:mt-4 flex flex-col items-center text-center"
+                className="pointer-events-auto mt-[clamp(4px,1.2dvh,12px)] md:mt-4 flex flex-col items-center text-center"
               >
-                <h2 className="text-2xl sm:text-[28px] font-bold tracking-[-0.025em] text-[#141414]">
+                <h2 className="text-[clamp(19px,3.2dvh,24px)] md:text-[28px] font-bold tracking-[-0.025em] leading-tight text-[#141414]">
                   {selectedProduct.name}
                 </h2>
 
@@ -350,7 +519,7 @@ export default function ClothingRailHero({
                   initial={{ opacity: 0, y: 3 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.22 }}
-                  className="mt-1 text-[9.5px] uppercase tracking-[0.2em] text-[#85827B]"
+                  className="mt-0.5 md:mt-1 text-[9px] md:text-[9.5px] uppercase tracking-[0.2em] text-[#85827B]"
                 >
                   {BRAND.uppercaseName} / {activeColor.label}
                 </motion.p>
@@ -359,7 +528,7 @@ export default function ClothingRailHero({
                 <div
                   role="tablist"
                   aria-label="Garment angle"
-                  className="mt-4 inline-flex items-center rounded-[6px] bg-[#FAF8F3] border border-[#E0DDD2] p-[3px] shadow-xs"
+                  className="mt-[clamp(6px,1.4dvh,14px)] md:mt-4 inline-flex items-center rounded-[6px] bg-[#FAF8F3] border border-[#E0DDD2] p-[3px] shadow-xs"
                 >
                   {["front", "back"].map((side) => {
                     const active = viewSide === side;
@@ -370,7 +539,7 @@ export default function ClothingRailHero({
                         role="tab"
                         aria-selected={active}
                         onClick={() => setViewSide(side)}
-                        className={`relative px-4 py-1.5 text-[11px] font-medium capitalize rounded-[4px] transition-colors cursor-pointer ${
+                        className={`relative min-h-[44px] min-w-[72px] md:min-h-0 md:min-w-0 px-4 py-1.5 text-[11px] font-medium capitalize rounded-[4px] transition-colors cursor-pointer flex items-center justify-center ${
                           active
                             ? "text-white"
                             : "text-[#5C5A54] hover:text-[#141414]"
@@ -397,7 +566,7 @@ export default function ClothingRailHero({
                 <button
                   type="button"
                   onClick={() => setShowExploreSheet(true)}
-                  className="mt-3 px-5 py-2.5 rounded-[5px] bg-[#4A6CF7] hover:bg-[#3A5CE6] active:scale-[0.98] text-white text-[11.5px] font-medium tracking-[0.01em] shadow-[0_8px_20px_rgba(74,108,247,0.24)] transition-all cursor-pointer"
+                  className="mt-[clamp(6px,1.4dvh,12px)] md:mt-3 min-h-[44px] md:min-h-0 px-5 py-2.5 rounded-[5px] bg-[#4A6CF7] hover:bg-[#3A5CE6] active:scale-[0.98] text-white text-[11.5px] font-medium tracking-[0.01em] shadow-[0_8px_20px_rgba(74,108,247,0.24)] transition-all cursor-pointer"
                 >
                   Explore this piece
                 </button>
@@ -411,7 +580,7 @@ export default function ClothingRailHero({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 14 }}
                     transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                    className="pointer-events-auto absolute bottom-5 sm:bottom-7 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2.5rem)] max-w-[440px] rounded-2xl bg-[#FAF8F3]/95 backdrop-blur-md border border-[#DFDCD2] p-5 shadow-[0_20px_50px_rgba(20,20,20,0.14)]"
+                    className="pointer-events-auto absolute bottom-3 md:bottom-7 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-1.5rem)] md:w-[calc(100%-2.5rem)] max-w-[440px] rounded-2xl bg-[#FAF8F3]/95 backdrop-blur-md border border-[#DFDCD2] p-4 md:p-5 shadow-[0_20px_50px_rgba(20,20,20,0.14)]"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div>
@@ -426,7 +595,7 @@ export default function ClothingRailHero({
                         type="button"
                         onClick={() => setShowExploreSheet(false)}
                         aria-label="Close details"
-                        className="p-1 text-[#7D7B74] hover:text-[#141414] cursor-pointer"
+                        className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center p-1 text-[#7D7B74] hover:text-[#141414] cursor-pointer"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -437,17 +606,17 @@ export default function ClothingRailHero({
                     </p>
 
                     {/* Size Picker */}
-                    <div className="mt-4 flex items-center justify-between gap-3">
+                    <div className="mt-3 md:mt-4 flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-3">
                       <span className="text-[9.5px] uppercase tracking-[0.18em] text-[#85827B]">
                         Size ({selectedProduct.fit})
                       </span>
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5 flex-wrap">
                         {selectedProduct.sizes.map((size) => (
                           <button
                             key={size}
                             type="button"
                             onClick={() => setSelectedSize(size)}
-                            className={`w-8 h-7 rounded text-[10.5px] font-medium transition-colors cursor-pointer ${
+                            className={`min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 md:w-8 md:h-7 rounded text-[11px] md:text-[10.5px] font-medium transition-colors cursor-pointer ${
                               selectedSize === size
                                 ? "bg-[#141414] text-white"
                                 : "bg-[#EFECE3] text-[#5C5A54] hover:text-[#141414]"
@@ -464,7 +633,7 @@ export default function ClothingRailHero({
                       <button
                         type="button"
                         onClick={handleAddClick}
-                        className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-[6px] bg-[#4A6CF7] hover:bg-[#3A5CE6] text-white text-xs font-medium transition-colors cursor-pointer"
+                        className="flex-1 min-h-[44px] md:min-h-0 flex items-center justify-center gap-2 py-2.5 px-4 rounded-[6px] bg-[#4A6CF7] hover:bg-[#3A5CE6] text-white text-xs font-medium transition-colors cursor-pointer"
                       >
                         {justAdded ? (
                           <>
@@ -487,7 +656,7 @@ export default function ClothingRailHero({
                             setShowExploreSheet(false);
                             onOpenBag();
                           }}
-                          className="py-2.5 px-3.5 rounded-[6px] border border-[#141414] text-[#141414] text-xs font-medium hover:bg-[#141414] hover:text-white transition-colors cursor-pointer"
+                          className="min-h-[44px] md:min-h-0 py-2.5 px-3.5 rounded-[6px] border border-[#141414] text-[#141414] text-xs font-medium hover:bg-[#141414] hover:text-white transition-colors cursor-pointer"
                         >
                           View Bag
                         </button>
